@@ -19,7 +19,7 @@
   <!-- Зависимости LineageOS 22.2 (Samsung / SLSI / Linaro) -->
   <project name="LineageOS/android_device_samsung_slsi_sepolicy" path="device/samsung_slsi/sepolicy" revision="lineage-22.2" />
   <project name="LineageOS/android_hardware_samsung" path="hardware/samsung" revision="lineage-22.2" />
-  <project name="LineageOS/android_hardware_samsung_nfc" path="hardware/samsung/nfc" revision="lineage-22.2" />
+  <!-- hardware/samsung/nfc уже есть в базовом манифесте LineageOS 22.2 -->
   <project name="LineageOS/android_hardware_samsung_slsi_libbt" path="hardware/samsung_slsi/libbt" revision="lineage-22.2" />
   <project name="LineageOS/android_hardware_samsung_slsi-linaro_camera" path="hardware/samsung_slsi-linaro/camera" revision="lineage-22.2" />
   <project name="LineageOS/android_hardware_samsung_slsi-linaro_codec2" path="hardware/samsung_slsi-linaro/codec2" revision="lineage-22.2" />
