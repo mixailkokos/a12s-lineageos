@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Galaxy A12s (SM-A127F, a12s) — LineageOS 22.2 (Android 15).
+  Основа: a12s-dev/local_manifests (ветка lineage-22.2-a12s).
+
+  Отличия от оригинала:
+  * hardware/samsung_slsi-linaro/graphics пришпилен к проверенному коммиту,
+    под который чисто ложится патч 0003 (HWC3 brightness). Так патч не
+    сломается, если апстрим LineageOS обновит ветку.
+-->
+<manifest>
+  <!-- Устройство, ядро и блобы -->
+  <project name="a12s-dev/android_device_samsung_a12s" path="device/samsung/a12s" revision="lineage-22.2-a12s" />
+  <project name="a12s-dev/android_device_samsung_a12s-common" path="device/samsung/a12s-common" revision="lineage-22.2-a12s" />
+  <project name="a12s-dev/android_kernel_samsung_exynos850" path="kernel/samsung/exynos850" revision="lineage-22.2-a12s" />
+  <project name="a12s-dev/proprietary_vendor_samsung_a12s-common" path="vendor/samsung/a12s-common" revision="lineage-22.2-a12s" />
+  <project name="a12s-dev/proprietary_vendor_samsung_a12s" path="vendor/samsung/a12s" revision="lineage-22.2-a12s" />
+
+  <!-- Зависимости LineageOS 22.2 (Samsung / SLSI / Linaro) -->
+  <project name="LineageOS/android_device_samsung_slsi_sepolicy" path="device/samsung_slsi/sepolicy" revision="lineage-22.2" />
+  <project name="LineageOS/android_hardware_samsung" path="hardware/samsung" revision="lineage-22.2" />
+  <project name="LineageOS/android_hardware_samsung_nfc" path="hardware/samsung/nfc" revision="lineage-22.2" />
+  <project name="LineageOS/android_hardware_samsung_slsi_libbt" path="hardware/samsung_slsi/libbt" revision="lineage-22.2" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_camera" path="hardware/samsung_slsi-linaro/camera" revision="lineage-22.2" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_codec2" path="hardware/samsung_slsi-linaro/codec2" revision="lineage-22.2" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_config" path="hardware/samsung_slsi-linaro/config" revision="lineage-22.2" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_exynos" path="hardware/samsung_slsi-linaro/exynos" revision="lineage-22.2" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_exynos5" path="hardware/samsung_slsi-linaro/exynos5" revision="lineage-22.2" />
+  <!-- Пришпилено: 712bb9716ada291f1265ad81991ee52c14eb1c2a (lineage-22.2, 2026-10-29) -->
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_graphics" path="hardware/samsung_slsi-linaro/graphics" revision="712bb9716ada291f1265ad81991ee52c14eb1c2a" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_interfaces" path="hardware/samsung_slsi-linaro/interfaces" revision="lineage-22.2" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_openmax" path="hardware/samsung_slsi-linaro/openmax" revision="lineage-22.2" />
+  <project name="LineageOS/android_hardware_samsung_slsi_scsc_wifibt_wifi_hal" path="hardware/samsung_slsi/scsc_wifibt/wifi_hal" revision="lineage-22.2" />
+  <project name="LineageOS/android_hardware_samsung_slsi_scsc_wifibt_wpa_supplicant_lib" path="hardware/samsung_slsi/scsc_wifibt/wpa_supplicant_lib" revision="lineage-22.2" />
+</manifest>

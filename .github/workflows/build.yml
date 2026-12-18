@@ -1,0 +1,128 @@
+name: LineageOS для Galaxy A12 (a12s)
+
+# Неофициальная сборка LineageOS для Samsung Galaxy A12 (SM-A127F, a12s)
+# на бесплатном GitHub-раннере. Сборка идёт «кусками»: если за один запуск
+# (до 6 часов) не успели — ccache сохраняется в служебный релиз "ccache",
+# и автоматически запускается следующий кусок.
+
+on:
+  workflow_dispatch:
+    inputs:
+      lineage:
+        description: "Ветка LineageOS: 22.2 (Android 15) или 24.0 (Android 16, запасной)"
+        type: choice
+        default: "22.2"
+        options:
+          - "22.2"
+          - "24.0"
+      variant:
+        description: "Тип сборки"
+        type: choice
+        default: "userdebug"
+        options:
+          - "userdebug"
+          - "user"
+      slice:
+        description: "Номер куска цепочки (не менять вручную)"
+        type: string
+        default: "1"
+      max_slices:
+        description: "Максимум кусков"
+        type: string
+        default: "10"
+      fresh_ccache:
+        description: "Начать без сохранённого ccache"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+# Не даём двум сборкам одновременно трогать релиз ccache.
+# Следующий кусок, запущенный через gh workflow run, ждёт окончания текущего.
+concurrency:
+  group: a12s-lineageos-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: "LOS ${{ inputs.lineage }} • ${{ inputs.variant }} • кусок ${{ inputs.slice }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    env:
+      TOP: /aosp
+      REPO_DIR: ${{ github.workspace }}
+      REPO_INIT_ARGS: --depth=1
+      LOS_VERSION: ${{ inputs.lineage }}
+      VARIANT: ${{ inputs.variant }}
+      SLICE: ${{ inputs.slice }}
+      MAX_SLICES: ${{ inputs.max_slices }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TERM: dumb
+    steps:
+      - name: Ставим дедлайн (315 мин на всё, включая синк)
+        run: echo "DEADLINE=$(( $(date +%s) + 315*60 ))" >> "$GITHUB_ENV"
+
+      - name: Забираем скрипты репозитория
+        uses: actions/checkout@v7
+
+      - name: Готовим раннер (диск, swap, зависимости)
+        run: bash scripts/runner-setup.sh
+
+      - name: Синхронизируем исходники LineageOS ${{ inputs.lineage }}
+        run: bash scripts/sync.sh
+
+      - name: Применяем патчи устройства
+        run: bash scripts/apply-patches.sh
+
+      - name: Восстанавливаем ccache
+        if: ${{ !inputs.fresh_ccache }}
+        continue-on-error: true
+        run: bash scripts/ccache-store.sh restore
+
+      - name: Собираем (кусок ${{ inputs.slice }})
+        id: build
+        run: bash scripts/build-slice.sh
+
+      - name: Сохраняем ccache
+        if: always()
+        continue-on-error: true
+        run: bash scripts/ccache-store.sh save
+
+      - name: Запускаем следующий кусок
+        if: steps.build.outputs.state == 'continue'
+        run: |
+          if [ "$SLICE" -ge "$MAX_SLICES" ]; then
+            echo "::error::Достигнут лимит кусков ($MAX_SLICES). Увеличь max_slices и запусти workflow вручную (кусок $((SLICE + 1)))."
+            exit 1
+          fi
+          gh workflow run build.yml --ref "$GITHUB_REF_NAME" \
+            -f lineage="$LOS_VERSION" \
+            -f variant="$VARIANT" \
+            -f slice=$((SLICE + 1)) \
+            -f max_slices="$MAX_SLICES"
+          echo "Запущен кусок $((SLICE + 1))"
+
+      - name: Публикуем релиз
+        if: steps.build.outputs.state == 'done'
+        run: bash scripts/publish.sh
+
+      - name: Загружаем ROM как артефакт (запасной вариант)
+        if: always() && steps.build.outputs.state == 'done'
+        uses: actions/upload-artifact@v7
+        with:
+          name: lineage-${{ inputs.lineage }}-a12s-${{ github.run_number }}
+          path: /aosp/rel/*
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Сохраняем лог сборки
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: log-los${{ inputs.lineage }}-slice${{ inputs.slice }}
+          path: /aosp/slice.log
+          if-no-files-found: ignore
+          retention-days: 14
